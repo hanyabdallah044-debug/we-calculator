@@ -1,0 +1,900 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آلة حاسبة ذكية — أولى وي للتكنولوجيا التطبيقية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #eef6f3 0%, #f5f2eb 50%, #edf4f7 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(148, 179, 168, 0.35);
+      --text-primary: #243b36;
+      --text-secondary: #5c7670;
+      --display-bg: #f3f8f6;
+      --display-border: #d5e6df;
+      --btn-num-bg: #ffffff;
+      --btn-num-hover: #f0f7f4;
+      --btn-num-text: #243b36;
+      --btn-op-bg: #e2f1ec;
+      --btn-op-hover: #cfe8df;
+      --btn-op-text: #1b6b58;
+      --btn-sci-bg: #ede9f7;
+      --btn-sci-hover: #dfd8f3;
+      --btn-sci-text: #56458c;
+      --btn-clear-bg: #fde8e4;
+      --btn-clear-hover: #fad5ce;
+      --btn-clear-text: #b84435;
+      --btn-eq-bg: linear-gradient(135deg, #3b9b82 0%, #2d7f6a 100%);
+      --btn-eq-text: #ffffff;
+      --accent-pill: #dff2ec;
+      --accent-text: #1b6b58;
+      --shadow-soft: 0 18px 40px -15px rgba(36, 59, 54, 0.14);
+    }
+
+    [data-theme="lavender"] {
+      --bg-gradient: linear-gradient(135deg, #f5f0fa 0%, #fdf4ef 50%, #f0f4fa 100%);
+      --card-bg: rgba(255, 253, 255, 0.9);
+      --card-border: rgba(182, 164, 212, 0.35);
+      --text-primary: #342b47;
+      --text-secondary: #6c6185;
+      --display-bg: #f8f5fc;
+      --display-border: #e4dcf2;
+      --btn-num-bg: #ffffff;
+      --btn-num-hover: #f6f2fb;
+      --btn-num-text: #342b47;
+      --btn-op-bg: #fcede6;
+      --btn-op-hover: #f8dfd3;
+      --btn-op-text: #b35533;
+      --btn-sci-bg: #eae4f7;
+      --btn-sci-hover: #dcd2f2;
+      --btn-sci-text: #5d4599;
+      --btn-clear-bg: #fce6ec;
+      --btn-clear-hover: #f8d0db;
+      --btn-clear-text: #ab3c5b;
+      --btn-eq-bg: linear-gradient(135deg, #866ec7 0%, #6d54b3 100%);
+      --btn-eq-text: #ffffff;
+      --accent-pill: #ede7f8;
+      --accent-text: #5d4599;
+      --shadow-soft: 0 18px 40px -15px rgba(52, 43, 71, 0.14);
+    }
+
+    [data-theme="night"] {
+      --bg-gradient: linear-gradient(135deg, #1b2230 0%, #212938 50%, #1d2633 100%);
+      --card-bg: rgba(34, 42, 58, 0.94);
+      --card-border: rgba(110, 130, 165, 0.25);
+      --text-primary: #e6ecf5;
+      --text-secondary: #9aa8bf;
+      --display-bg: #181f2c;
+      --display-border: #2e394d;
+      --btn-num-bg: #2a3447;
+      --btn-num-hover: #344056;
+      --btn-num-text: #e6ecf5;
+      --btn-op-bg: #243b42;
+      --btn-op-hover: #2d4b54;
+      --btn-op-text: #7cd4c0;
+      --btn-sci-bg: #312f4a;
+      --btn-sci-hover: #3d3b5c;
+      --btn-sci-text: #b8aff5;
+      --btn-clear-bg: #422b33;
+      --btn-clear-hover: #543640;
+      --btn-clear-text: #f29ca8;
+      --btn-eq-bg: linear-gradient(135deg, #4fa893 0%, #3b8a77 100%);
+      --btn-eq-text: #ffffff;
+      --accent-pill: #263942;
+      --accent-text: #7cd4c0;
+      --shadow-soft: 0 20px 45px -15px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    .ltr-num {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .display-box {
+      background: var(--display-bg);
+      border: 1px solid var(--display-border);
+    }
+
+    .calc-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .calc-btn:active,
+    .calc-btn.pressed {
+      transform: scale(0.93);
+    }
+
+    .btn-num {
+      background: var(--btn-num-bg);
+      color: var(--btn-num-text);
+      border: 1px solid var(--card-border);
+    }
+    .btn-num:hover { background: var(--btn-num-hover); }
+
+    .btn-op {
+      background: var(--btn-op-bg);
+      color: var(--btn-op-text);
+    }
+    .btn-op:hover { background: var(--btn-op-hover); }
+
+    .btn-sci {
+      background: var(--btn-sci-bg);
+      color: var(--btn-sci-text);
+    }
+    .btn-sci:hover { background: var(--btn-sci-hover); }
+
+    .btn-clear {
+      background: var(--btn-clear-bg);
+      color: var(--btn-clear-text);
+    }
+    .btn-clear:hover { background: var(--btn-clear-hover); }
+
+    .btn-eq {
+      background: var(--btn-eq-bg);
+      color: var(--btn-eq-text);
+    }
+    .btn-eq:hover { filter: brightness(1.06); }
+
+    .pill-badge {
+      background: var(--accent-pill);
+      color: var(--accent-text);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 flex flex-col items-center justify-center">
+
+  <main class="w-full max-w-4xl mx-auto flex flex-col gap-4">
+    <!-- Header Bar -->
+    <header class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl pill-badge flex items-center justify-center text-xl font-bold shadow-sm">
+          🧮
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">حاسبة وي الذكية</h1>
+          <p class="text-xs font-semibold" style="color: var(--text-secondary);">
+            أولى وي للتكنولوجيا التطبيقية • ألوان مريحة للعين
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Theme Switcher -->
+        <div class="flex items-center gap-1.5 p-1 rounded-xl display-box" role="group" aria-label="اختيار الألوان">
+          <button type="button" data-set-theme="mint" class="theme-dot w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-transform hover:scale-105" style="background: #d7efe6; color: #1b6b58;" title="نعناع هادئ">🌿</button>
+          <button type="button" data-set-theme="lavender" class="theme-dot w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-transform hover:scale-105" style="background: #eae3f7; color: #5d4599;" title="لافندر دافئ">🌸</button>
+          <button type="button" data-set-theme="night" class="theme-dot w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-transform hover:scale-105" style="background: #2a3447; color: #7cd4c0;" title="ليلي مريح">🌙</button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button type="button" id="soundToggle" class="calc-btn px-3 py-1.5 rounded-xl text-xs font-bold display-box flex items-center gap-1.5" title="تفعيل أو كتم الصوت">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">الصوت</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="glass-card rounded-2xl p-1.5 flex items-center gap-1.5" aria-label="الأقسام">
+      <button type="button" data-tab="calc" class="tab-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all pill-badge">
+        🧮 الآلة الحاسبة
+      </button>
+      <button type="button" data-tab="converter" class="tab-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all" style="color: var(--text-secondary);">
+        💻 محول الأنظمة (WE Tech)
+      </button>
+      <button type="button" data-tab="quiz" class="tab-btn flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all" style="color: var(--text-secondary);">
+        ⚡ تحدي السرعة
+      </button>
+    </nav>
+
+    <!-- SECTION 1: CALCULATOR -->
+    <section id="tab-calc" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Main Calculator -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <!-- Top controls inside calculator -->
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="sciToggle" class="calc-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-sci flex items-center gap-1.5">
+            <span>🔬</span>
+            <span id="sciToggleText">إظهار الوضع العلمي</span>
+          </button>
+          <button type="button" id="copyResultBtn" class="calc-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-num flex items-center gap-1">
+            <span>📋</span>
+            <span id="copyText">نسخ النتيجة</span>
+          </button>
+        </div>
+
+        <!-- Display Screen -->
+        <div class="display-box rounded-2xl p-4 flex flex-col items-end justify-between min-h-[110px] overflow-hidden">
+          <div id="calcExpression" class="ltr-num text-sm sm:text-base font-medium min-h-[24px] break-all text-right w-full" style="color: var(--text-secondary);">
+            &nbsp;
+          </div>
+          <div id="calcDisplay" class="ltr-num text-3xl sm:text-4xl font-bold tracking-tight break-all text-right w-full mt-1">
+            0
+          </div>
+        </div>
+
+        <!-- Scientific Panel (Collapsible) -->
+        <div id="sciPanel" class="hidden grid grid-cols-5 gap-2 animate-pop">
+          <button type="button" data-sci="sin" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">sin</button>
+          <button type="button" data-sci="cos" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">cos</button>
+          <button type="button" data-sci="tan" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">tan</button>
+          <button type="button" data-sci="sqrt" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">√</button>
+          <button type="button" data-sci="sq" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">x²</button>
+          <button type="button" data-val="(" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">(</button>
+          <button type="button" data-val=")" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">)</button>
+          <button type="button" data-sci="pi" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">π</button>
+          <button type="button" data-sci="log" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">log</button>
+          <button type="button" data-sci="inv" class="calc-btn btn-sci rounded-xl py-2.5 text-xs sm:text-sm font-bold ltr-num">1/x</button>
+        </div>
+
+        <!-- Keypad Grid (Force LTR for standard calculator layout) -->
+        <div class="grid grid-cols-4 gap-2.5" dir="ltr">
+          <button type="button" data-action="clear" class="calc-btn btn-clear rounded-2xl py-3.5 text-base sm:text-lg font-bold">AC</button>
+          <button type="button" data-action="backspace" class="calc-btn btn-clear rounded-2xl py-3.5 text-base sm:text-lg font-bold">⌫</button>
+          <button type="button" data-val="%" class="calc-btn btn-op rounded-2xl py-3.5 text-base sm:text-lg font-bold">%</button>
+          <button type="button" data-val="/" class="calc-btn btn-op rounded-2xl py-3.5 text-lg sm:text-xl font-bold">÷</button>
+
+          <button type="button" data-val="7" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">7</button>
+          <button type="button" data-val="8" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">8</button>
+          <button type="button" data-val="9" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">9</button>
+          <button type="button" data-val="*" class="calc-btn btn-op rounded-2xl py-3.5 text-lg sm:text-xl font-bold">×</button>
+
+          <button type="button" data-val="4" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">4</button>
+          <button type="button" data-val="5" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">5</button>
+          <button type="button" data-val="6" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">6</button>
+          <button type="button" data-val="-" class="calc-btn btn-op rounded-2xl py-3.5 text-xl font-bold">−</button>
+
+          <button type="button" data-val="1" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">1</button>
+          <button type="button" data-val="2" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">2</button>
+          <button type="button" data-val="3" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">3</button>
+          <button type="button" data-val="+" class="calc-btn btn-op rounded-2xl py-3.5 text-lg sm:text-xl font-bold">+</button>
+
+          <button type="button" data-action="sign" class="calc-btn btn-num rounded-2xl py-3.5 text-base sm:text-lg font-bold">±</button>
+          <button type="button" data-val="0" class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">0</button>
+          <button type="button" data-val="." class="calc-btn btn-num rounded-2xl py-3.5 text-lg sm:text-xl font-bold">.</button>
+          <button type="button" data-action="equals" class="calc-btn btn-eq rounded-2xl py-3.5 text-xl font-bold shadow-md">=</button>
+        </div>
+      </div>
+
+      <!-- History & Quick Tips -->
+      <aside class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-3 flex-1">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+              <span>📜</span> سجل العمليات
+            </h2>
+            <button type="button" id="clearHistoryBtn" class="text-xs font-bold px-2.5 py-1 rounded-lg btn-clear">
+              مسح السجل
+            </button>
+          </div>
+
+          <div id="historyList" class="display-box rounded-2xl p-3 flex-1 min-h-[220px] max-h-[320px] overflow-y-auto flex flex-col gap-2">
+            <p class="text-xs text-center my-auto" style="color: var(--text-secondary);">
+              لسه مفيش عمليات.. ابدأ احسب وهتظهر هنا تقدر تضغط عليها وترجعها!
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-3 pill-badge text-xs font-semibold leading-relaxed">
+          💡 <strong>نصيحة سريعة:</strong> تقدر تستخدم الكيبورد عادي (الأرقام، Enter للناتج، Backspace للمسح، Esc للتصفير).
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECTION 2: NUMBER SYSTEM CONVERTER (WE TECH) -->
+    <section id="tab-converter" class="hidden glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold">💻 محول الأنظمة العددية لطلاب التكنولوجيا</h2>
+          <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">
+            اكتب أي رقم في أي خانة وهيتحول فوراً للأنظمة التانية (عشري، ثنائي، ثماني، ست عشري)
+          </p>
+        </div>
+        <button type="button" id="resetConvBtn" class="calc-btn btn-clear px-3 py-1.5 rounded-xl text-xs font-bold">
+          تصفير الكل
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="display-box rounded-2xl p-4 flex flex-col gap-1.5">
+          <label for="decInput" class="text-xs font-bold flex justify-between">
+            <span>النظام العشري (Decimal)</span>
+            <span class="pill-badge px-2 py-0.5 rounded-md ltr-num">Base 10</span>
+          </label>
+          <input id="decInput" type="text" inputmode="numeric" placeholder="مثال: 25" class="ltr-num w-full bg-transparent text-xl font-bold outline-none border-b border-transparent focus:border-current py-1" />
+        </div>
+
+        <div class="display-box rounded-2xl p-4 flex flex-col gap-1.5">
+          <label for="binInput" class="text-xs font-bold flex justify-between">
+            <span>النظام الثنائي (Binary)</span>
+            <span class="pill-badge px-2 py-0.5 rounded-md ltr-num">Base 2</span>
+          </label>
+          <input id="binInput" type="text" inputmode="numeric" placeholder="مثال: 11001" class="ltr-num w-full bg-transparent text-xl font-bold outline-none border-b border-transparent focus:border-current py-1" />
+        </div>
+
+        <div class="display-box rounded-2xl p-4 flex flex-col gap-1.5">
+          <label for="octInput" class="text-xs font-bold flex justify-between">
+            <span>النظام الثماني (Octal)</span>
+            <span class="pill-badge px-2 py-0.5 rounded-md ltr-num">Base 8</span>
+          </label>
+          <input id="octInput" type="text" inputmode="numeric" placeholder="مثال: 31" class="ltr-num w-full bg-transparent text-xl font-bold outline-none border-b border-transparent focus:border-current py-1" />
+        </div>
+
+        <div class="display-box rounded-2xl p-4 flex flex-col gap-1.5">
+          <label for="hexInput" class="text-xs font-bold flex justify-between">
+            <span>النظام الست عشري (Hexadecimal)</span>
+            <span class="pill-badge px-2 py-0.5 rounded-md ltr-num">Base 16</span>
+          </label>
+          <input id="hexInput" type="text" placeholder="مثال: 19 أو FF" class="ltr-num w-full bg-transparent text-xl font-bold uppercase outline-none border-b border-transparent focus:border-current py-1" />
+        </div>
+      </div>
+
+      <div id="convError" class="hidden text-xs font-bold px-3 py-2 rounded-xl btn-clear"></div>
+    </section>
+
+    <!-- SECTION 3: QUICK MATH CHALLENGE -->
+    <section id="tab-quiz" class="hidden glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-5 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold">⚡ تحدي الحساب السريع (30 ثانية)</h2>
+          <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">
+            نشّط عقلك وجاوب على أكبر عدد من المسائل قبل ما الوقت يخلص!
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="pill-badge px-3 py-1.5 rounded-xl text-xs font-bold">
+            النقاط: <span id="quizScore" class="ltr-num">0</span>
+          </div>
+          <div class="pill-badge px-3 py-1.5 rounded-xl text-xs font-bold">
+            الوقت: <span id="quizTimer" class="ltr-num">30</span>ث
+          </div>
+        </div>
+      </div>
+
+      <div class="display-box rounded-3xl p-6 flex flex-col items-center justify-center gap-4 min-h-[210px] text-center">
+        <div id="quizIdleView" class="flex flex-col items-center gap-3">
+          <p id="quizSummaryText" class="text-sm font-semibold" style="color: var(--text-secondary);">
+            جاهز تختبر سرعتك في الجمع والطرح والضرب؟
+          </p>
+          <button type="button" id="startQuizBtn" class="calc-btn btn-eq px-6 py-3 rounded-2xl text-sm sm:text-base font-bold shadow-md">
+            ابدأ التحدي 🚀
+          </button>
+        </div>
+
+        <div id="quizActiveView" class="hidden w-full max-w-md flex flex-col items-center gap-4">
+          <div id="quizStreak" class="text-xs font-bold pill-badge px-3 py-1 rounded-full hidden"></div>
+          <div id="quizQuestion" class="ltr-num text-3xl sm:text-4xl font-extrabold">12 + 8 = ?</div>
+          <div id="quizOptions" class="grid grid-cols-2 gap-3 w-full" dir="ltr"></div>
+          <div id="quizFeedback" class="text-xs font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // --- Sound Engine (Web Audio API, gentle & eye/ear friendly) ---
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playTone(freq, duration = 0.05, type = 'sine', vol = 0.05) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // Ignore audio restrictions
+        }
+      }
+
+      const soundToggleBtn = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTone(520, 0.06);
+      });
+
+      // --- Theme Management ---
+      function setTheme(theme) {
+        if (theme === 'mint') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        try {
+          localStorage.setItem('we_calc_theme', theme);
+        } catch (e) {}
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('we_calc_theme');
+        if (savedTheme) setTheme(savedTheme);
+      } catch (e) {}
+
+      document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playTone(600, 0.05);
+          setTheme(btn.getAttribute('data-set-theme'));
+        });
+      });
+
+      // --- Tab Navigation ---
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const sections = {
+        calc: document.getElementById('tab-calc'),
+        converter: document.getElementById('tab-converter'),
+        quiz: document.getElementById('tab-quiz')
+      };
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playTone(480, 0.04);
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach((b) => {
+            b.classList.remove('pill-badge');
+            b.style.color = 'var(--text-secondary)';
+          });
+          btn.classList.add('pill-badge');
+          btn.style.color = '';
+          Object.keys(sections).forEach((key) => {
+            sections[key].classList.toggle('hidden', key !== target);
+          });
+        });
+      });
+
+      // --- Calculator Logic ---
+      const displayEl = document.getElementById('calcDisplay');
+      const exprEl = document.getElementById('calcExpression');
+      const historyListEl = document.getElementById('historyList');
+      const sciPanel = document.getElementById('sciPanel');
+      const sciToggleBtn = document.getElementById('sciToggle');
+      const sciToggleText = document.getElementById('sciToggleText');
+
+      let currentInput = '0';
+      let justEvaluated = false;
+      let history = [];
+
+      sciToggleBtn.addEventListener('click', () => {
+        playTone(540, 0.05);
+        const isHidden = sciPanel.classList.toggle('hidden');
+        sciToggleText.textContent = isHidden ? 'إظهار الوضع العلمي' : 'إخفاء الوضع العلمي';
+      });
+
+      function formatDisplay(val) {
+        return val
+          .replace(/\*/g, '×')
+          .replace(/\//g, '÷')
+          .replace(/-/g, '−');
+      }
+
+      function updateDisplay() {
+        displayEl.textContent = formatDisplay(currentInput || '0');
+      }
+
+      function safeEvaluate(expr) {
+        const sanitized = expr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/π/g, String(Math.PI));
+
+        if (!/^[0-9+\-*/.%()eE\s]+$/.test(sanitized)) {
+          throw new Error('Invalid');
+        }
+        const fn = new Function('return (' + sanitized + ')');
+        const res = fn();
+        if (typeof res !== 'number' || !Number.isFinite(res)) {
+          throw new Error('Math Error');
+        }
+        return Math.round(res * 1e10) / 1e10;
+      }
+
+      function renderHistory() {
+        if (history.length === 0) {
+          historyListEl.innerHTML =
+            '<p class="text-xs text-center my-auto" style="color: var(--text-secondary);">لسه مفيش عمليات.. ابدأ احسب وهتظهر هنا تقدر تضغط عليها وترجعها!</p>';
+          return;
+        }
+        historyListEl.innerHTML = '';
+        history.forEach((item) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'calc-btn btn-num rounded-xl px-3 py-2 text-right flex flex-col items-end w-full';
+          row.innerHTML =
+            '<span class="ltr-num text-xs" style="color: var(--text-secondary);">' +
+            formatDisplay(item.expr) +
+            '</span>' +
+            '<span class="ltr-num text-sm font-bold">= ' +
+            item.result +
+            '</span>';
+          row.addEventListener('click', () => {
+            playTone(500, 0.04);
+            currentInput = String(item.result);
+            exprEl.textContent = formatDisplay(item.expr) + ' =';
+            justEvaluated = true;
+            updateDisplay();
+          });
+          historyListEl.appendChild(row);
+        });
+      }
+
+      function appendValue(val) {
+        const isOp = ['+', '-', '*', '/', '%'].includes(val);
+        if (justEvaluated) {
+          if (isOp) {
+            justEvaluated = false;
+          } else {
+            currentInput = val === '.' ? '0.' : val;
+            justEvaluated = false;
+            updateDisplay();
+            return;
+          }
+        }
+        if (currentInput === '0' && val !== '.' && !isOp && val !== ')') {
+          currentInput = val;
+        } else {
+          const lastChar = currentInput.slice(-1);
+          if (isOp && ['+', '-', '*', '/', '%'].includes(lastChar)) {
+            currentInput = currentInput.slice(0, -1) + val;
+          } else {
+            currentInput += val;
+          }
+        }
+        updateDisplay();
+      }
+
+      function calculateResult() {
+        try {
+          const result = safeEvaluate(currentInput);
+          const exprCopy = currentInput;
+          exprEl.textContent = formatDisplay(exprCopy) + ' =';
+          currentInput = String(result);
+          justEvaluated = true;
+          updateDisplay();
+          history.unshift({ expr: exprCopy, result: result });
+          if (history.length > 20) history.pop();
+          renderHistory();
+          playTone(680, 0.08, 'triangle', 0.06);
+        } catch (e) {
+          exprEl.textContent = 'تأكد من كتابة العملية بشكل صحيح';
+          playTone(220, 0.12, 'sawtooth', 0.04);
+        }
+      }
+
+      function applyScientific(fnName) {
+        try {
+          if (fnName === 'pi') {
+            appendValue(String(Math.round(Math.PI * 1e6) / 1e6));
+            return;
+          }
+          const val = safeEvaluate(currentInput);
+          let res;
+          const rad = (val * Math.PI) / 180;
+          if (fnName === 'sin') res = Math.sin(rad);
+          else if (fnName === 'cos') res = Math.cos(rad);
+          else if (fnName === 'tan') res = Math.tan(rad);
+          else if (fnName === 'sqrt') {
+            if (val < 0) throw new Error('Neg');
+            res = Math.sqrt(val);
+          } else if (fnName === 'sq') res = val * val;
+          else if (fnName === 'log') {
+            if (val <= 0) throw new Error('Log');
+            res = Math.log10(val);
+          } else if (fnName === 'inv') {
+            if (val === 0) throw new Error('Zero');
+            res = 1 / val;
+          }
+          res = Math.round(res * 1e10) / 1e10;
+          exprEl.textContent = fnName + '(' + val + ') =';
+          currentInput = String(res);
+          justEvaluated = true;
+          updateDisplay();
+          playTone(640, 0.06);
+        } catch (e) {
+          exprEl.textContent = 'خطأ رياضي';
+          playTone(220, 0.12, 'sawtooth', 0.04);
+        }
+      }
+
+      document.querySelectorAll('[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playTone(420, 0.035);
+          appendValue(btn.getAttribute('data-val'));
+        });
+      });
+
+      document.querySelectorAll('[data-sci]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyScientific(btn.getAttribute('data-sci'));
+        });
+      });
+
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.getAttribute('data-action');
+          if (act === 'clear') {
+            playTone(340, 0.05);
+            currentInput = '0';
+            exprEl.innerHTML = '&nbsp;';
+            justEvaluated = false;
+            updateDisplay();
+          } else if (act === 'backspace') {
+            playTone(360, 0.035);
+            if (justEvaluated) {
+              currentInput = '0';
+              justEvaluated = false;
+            } else {
+              currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+            }
+            updateDisplay();
+          } else if (act === 'sign') {
+            playTone(440, 0.04);
+            if (currentInput !== '0') {
+              currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+              updateDisplay();
+            }
+          } else if (act === 'equals') {
+            calculateResult();
+          }
+        });
+      });
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        playTone(320, 0.05);
+        history = [];
+        renderHistory();
+      });
+
+      const copyResultBtn = document.getElementById('copyResultBtn');
+      const copyText = document.getElementById('copyText');
+      copyResultBtn.addEventListener('click', () => {
+        const text = currentInput;
+        const done = () => {
+          copyText.textContent = 'تم النسخ ✓';
+          playTone(620, 0.06);
+          setTimeout(() => { copyText.textContent = 'نسخ النتيجة'; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      // Keyboard Support for Calculator
+      document.addEventListener('keydown', (e) => {
+        if (sections.calc.classList.contains('hidden')) return;
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        if (/^[0-9+\-*/.%()]$/.test(e.key)) {
+          e.preventDefault();
+          playTone(420, 0.03);
+          appendValue(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          e.preventDefault();
+          calculateResult();
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          playTone(360, 0.03);
+          currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+          updateDisplay();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          currentInput = '0';
+          exprEl.innerHTML = '&nbsp;';
+          updateDisplay();
+        }
+      });
+
+      // --- Number System Converter (WE Tech) ---
+      const decInput = document.getElementById('decInput');
+      const binInput = document.getElementById('binInput');
+      const octInput = document.getElementById('octInput');
+      const hexInput = document.getElementById('hexInput');
+      const convError = document.getElementById('convError');
+
+      function clearConv() {
+        decInput.value = '';
+        binInput.value = '';
+        octInput.value = '';
+        hexInput.value = '';
+        convError.classList.add('hidden');
+      }
+
+      function updateFromBase(value, base, sourceEl) {
+        const clean = value.trim();
+        if (!clean) {
+          clearConv();
+          return;
+        }
+        const patterns = {
+          10: /^[0-9]+$/,
+          2: /^[01]+$/,
+          8: /^[0-7]+$/,
+          16: /^[0-9a-fA-F]+$/
+        };
+        if (!patterns[base].test(clean)) {
+          convError.textContent = 'الرقم غير صالح لهذا النظام العددي!';
+          convError.classList.remove('hidden');
+          return;
+        }
+        convError.classList.add('hidden');
+        const num = parseInt(clean, base);
+        if (sourceEl !== decInput) decInput.value = num.toString(10);
+        if (sourceEl !== binInput) binInput.value = num.toString(2);
+        if (sourceEl !== octInput) octInput.value = num.toString(8);
+        if (sourceEl !== hexInput) hexInput.value = num.toString(16).toUpperCase();
+      }
+
+      decInput.addEventListener('input', () => updateFromBase(decInput.value, 10, decInput));
+      binInput.addEventListener('input', () => updateFromBase(binInput.value, 2, binInput));
+      octInput.addEventListener('input', () => updateFromBase(octInput.value, 8, octInput));
+      hexInput.addEventListener('input', () => updateFromBase(hexInput.value, 16, hexInput));
+      document.getElementById('resetConvBtn').addEventListener('click', () => {
+        playTone(340, 0.05);
+        clearConv();
+      });
+
+      // --- Quick Math Challenge ---
+      const startQuizBtn = document.getElementById('startQuizBtn');
+      const quizIdleView = document.getElementById('quizIdleView');
+      const quizActiveView = document.getElementById('quizActiveView');
+      const quizQuestionEl = document.getElementById('quizQuestion');
+      const quizOptionsEl = document.getElementById('quizOptions');
+      const quizScoreEl = document.getElementById('quizScore');
+      const quizTimerEl = document.getElementById('quizTimer');
+      const quizStreakEl = document.getElementById('quizStreak');
+      const quizFeedbackEl = document.getElementById('quizFeedback');
+      const quizSummaryText = document.getElementById('quizSummaryText');
+
+      let quizScore = 0;
+      let quizStreak = 0;
+      let quizTimeLeft = 30;
+      let quizInterval = null;
+      let currentAnswer = 0;
+
+      function nextQuestion() {
+        const ops = ['+', '-', '×'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a = Math.floor(Math.random() * 20) + 2;
+        let b = Math.floor(Math.random() * 15) + 2;
+        if (op === '-' && b > a) [a, b] = [b, a];
+        if (op === '×') {
+          a = Math.floor(Math.random() * 11) + 2;
+          b = Math.floor(Math.random() * 11) + 2;
+        }
+        currentAnswer = op === '+' ? a + b : op === '-' ? a - b : a * b;
+        quizQuestionEl.textContent = a + ' ' + op + ' ' + b + ' = ?';
+
+        const choices = new Set([currentAnswer]);
+        while (choices.size < 4) {
+          const offset = Math.floor(Math.random() * 11) - 5;
+          const candidate = currentAnswer + (offset === 0 ? 3 : offset);
+          if (candidate >= 0) choices.add(candidate);
+        }
+        const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+        quizOptionsEl.innerHTML = '';
+        shuffled.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'calc-btn btn-num rounded-2xl py-3 text-lg font-bold shadow-sm';
+          btn.textContent = choice;
+          btn.addEventListener('click', () => handleQuizAnswer(choice));
+          quizOptionsEl.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(choice) {
+        if (choice === currentAnswer) {
+          quizScore += 10;
+          quizStreak += 1;
+          quizFeedbackEl.textContent = 'عاش! إجابة صحيحة 🎉';
+          quizFeedbackEl.style.color = 'var(--btn-op-text)';
+          playTone(720, 0.08, 'triangle', 0.06);
+        } else {
+          quizStreak = 0;
+          quizFeedbackEl.textContent = 'الإجابة الصحيحة كانت: ' + currentAnswer;
+          quizFeedbackEl.style.color = 'var(--btn-clear-text)';
+          playTone(250, 0.1, 'sawtooth', 0.04);
+        }
+        quizScoreEl.textContent = quizScore;
+        if (quizStreak >= 2) {
+          quizStreakEl.textContent = '🔥 سلسلة إجابات صح: ' + quizStreak;
+          quizStreakEl.classList.remove('hidden');
+        } else {
+          quizStreakEl.classList.add('hidden');
+        }
+        nextQuestion();
+      }
+
+      function endQuiz() {
+        if (quizInterval) {
+          clearInterval(quizInterval);
+          quizInterval = null;
+        }
+        quizActiveView.classList.add('hidden');
+        quizIdleView.classList.remove('hidden');
+        quizSummaryText.textContent = 'انتهى الوقت! جمعت ' + quizScore + ' نقطة 🌟 تحب تلعب تاني؟';
+        startQuizBtn.textContent = 'العب تاني 🔄';
+      }
+
+      startQuizBtn.addEventListener('click', () => {
+        playTone(580, 0.08);
+        if (quizInterval) clearInterval(quizInterval);
+        quizScore = 0;
+        quizStreak = 0;
+        quizTimeLeft = 30;
+        quizScoreEl.textContent = '0';
+        quizTimerEl.textContent = '30';
+        quizFeedbackEl.textContent = '';
+        quizStreakEl.classList.add('hidden');
+        quizIdleView.classList.add('hidden');
+        quizActiveView.classList.remove('hidden');
+        nextQuestion();
+        quizInterval = setInterval(() => {
+          quizTimeLeft -= 1;
+          quizTimerEl.textContent = quizTimeLeft;
+          if (quizTimeLeft <= 0) endQuiz();
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
+```
